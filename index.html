@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Mexanik va Raqamli Soat</title>
+    <style>
+        /* CSS DIZAYNI */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #1c1f22; /* To'q fon */
+            color: white;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        /* MEXANIK SOAT */
+        .clock {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            background: #24282c;
+            border-radius: 50%;
+            border: 10px solid #1c1f22;
+            box-shadow: -10px -10px 20px rgba(255,255,255,0.05),
+                        10px 10px 20px rgba(0,0,0,0.5),
+                        inset -5px -5px 15px rgba(255,255,255,0.05),
+                        inset 5px 5px 15px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .numbers span {
+            position: absolute;
+            inset: 20px;
+            text-align: center;
+            color: #efefef;
+            font-weight: bold;
+            transform: rotate(calc(30deg * var(--i)));
+        }
+
+        .numbers span b {
+            display: inline-block;
+            transform: rotate(calc(-30deg * var(--i)));
+            font-size: 1.4em;
+        }
+
+        /* Markaziy nuqta */
+        .clock::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #ff2d75;
+            border-radius: 50%;
+            z-index: 1000;
+        }
+
+        .hand {
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            /* Milning aylanish o'qi - pastki qismi (markaz) */
+            transform-origin: bottom;
+            bottom: 50%;
+        }
+
+        .hand i {
+            display: inline-block;
+            border-radius: 10px;
+        }
+
+        /* Strelkalar o'lchami */
+        .hour i { width: 7px; height: 70px; background: #fff; }
+        .min i { width: 5px; height: 100px; background: #fff; opacity: 0.8; }
+        .sec i { width: 2px; height: 120px; background: #ff2d75; }
+
+        /* RAQAMLI QISM */
+        .digital-wrapper {
+            text-align: center;
+        }
+
+        .date-text {
+            color: #03a9f4;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .digital-clock {
+            display: flex;
+            gap: 10px;
+            background: #24282c;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-size: 3rem;
+            font-weight: 800;
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .digital-clock .unit {
+            min-width: 65px;
+        }
+
+        .separator {
+            color: #ff2d75;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="clock">
+            <div class="numbers">
+                <span style="--i:1;"><b>1</b></span>
+                <span style="--i:2;"><b>2</b></span>
+                <span style="--i:3;"><b>3</b></span>
+                <span style="--i:4;"><b>4</b></span>
+                <span style="--i:5;"><b>5</b></span>
+                <span style="--i:6;"><b>6</b></span>
+                <span style="--i:7;"><b>7</b></span>
+                <span style="--i:8;"><b>8</b></span>
+                <span style="--i:9;"><b>9</b></span>
+                <span style="--i:10;"><b>10</b></span>
+                <span style="--i:11;"><b>11</b></span>
+                <span style="--i:12;"><b>12</b></span>
+            </div>
+            
+            <div class="hand hour" id="hr"><i></i></div>
+            <div class="hand min" id="mn"><i></i></div>
+            <div class="hand sec" id="sc"><i></i></div>
+        </div>
+
+        <div class="digital-wrapper">
+            <div class="date-text" id="full-date">YUKLANMOQDA...</div>
+            <div class="digital-clock">
+                <div class="unit" id="h-digit">00</div>
+                <div class="separator">:</div>
+                <div class="unit" id="m-digit">00</div>
+                <div class="separator">:</div>
+                <div class="unit" id="s-digit">00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runClock() {
+            let now = new Date();
+            
+            let hh = now.getHours();
+            let mm = now.getMinutes();
+            let ss = now.getSeconds();
+
+            // 1. MEXANIK SOAT MANTIQI
+            // (hh % 12) * 30 -> Har bir soat 30 gradus
+            // (mm / 60) * 30 -> Minut o'tishi bilan soat milini siljitish
+            let hDeg = ((hh % 12) * 30) + (mm / 2); 
+            
+            // mm * 6 -> Har bir minut 6 gradus
+            // (ss / 60) * 6 -> Sekund o'tishi bilan minut milini siljitish
+            let mDeg = (mm * 6) + (ss / 10);
+            
+            // ss * 6 -> Har bir sekund 6 gradus
+            let sDeg = ss * 6;
+
+            document.getElementById('hr').style.transform = `rotate(${hDeg}deg)`;
+            document.getElementById('mn').style.transform = `rotate(${mDeg}deg)`;
+            document.getElementById('sc').style.transform = `rotate(${sDeg}deg)`;
+
+            // 2. RAQAMLI SOAT MANTIQI
+            document.getElementById('h-digit').innerText = String(hh).padStart(2, '0');
+            document.getElementById('m-digit').innerText = String(mm).padStart(2, '0');
+            document.getElementById('s-digit').innerText = String(ss).padStart(2, '0');
+
+            // 3. SANA MANTIQI
+            const months = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", 
+                            "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+            let dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+            document.getElementById('full-date').innerText = dateStr;
+        }
+
+        // Har soniyada yangilab turish
+        setInterval(runClock, 1000);
+        // Sahifa yuklanganda darhol ishga tushirish
+        runClock();
+    </script>
+</body>
+</html>
